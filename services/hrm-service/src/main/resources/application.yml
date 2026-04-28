@@ -1,0 +1,36 @@
+spring:
+  application:
+    name: hrm-service
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:erp}?currentSchema=hrm,shared,public
+    username: ${DB_USER:erp_admin}
+    password: ${DB_PASSWORD:erp_secret_2026}
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: none
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        default_schema: hrm
+        format_sql: true
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:redis_secret_2026}
+grpc:
+  server:
+    port: ${GRPC_PORT:50056}
+  client:
+    fin-service:
+      address: static://${FIN_GRPC_ADDR:localhost:50052}
+      negotiationType: plaintext
+    auth-service:
+      address: static://${AUTH_GRPC_ADDR:localhost:50051}
+      negotiationType: plaintext
+logging:
+  level:
+    com.erp.hrm: DEBUG
+    org.hibernate.SQL: WARN

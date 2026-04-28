@@ -1,0 +1,110 @@
+syntax = "proto3";
+package erp.wms;
+
+import "common.proto";
+
+service WMSService {
+  rpc StockIn(StockInRequest) returns (StockMoveResponse);
+  rpc StockOut(StockOutRequest) returns (StockMoveResponse);
+  rpc AdjustStock(AdjustStockRequest) returns (StockMoveResponse);
+  rpc ReserveStock(ReserveStockRequest) returns (ReserveStockResponse);
+  rpc ReleaseReserve(ReleaseReserveRequest) returns (ReleaseReserveResponse);
+  rpc GetBalance(GetBalanceRequest) returns (BalanceResponse);
+  rpc ListBalances(ListBalancesRequest) returns (ListBalancesResponse);
+  rpc PostStockMove(PostStockMoveRequest) returns (StockMoveResponse);
+}
+
+message StockInRequest {
+  string warehouse_id = 1;
+  string item_id = 2;
+  int64 qty = 3;            // x1000 for 3 decimal places
+  string lot_id = 4;
+  string source_module = 5; // SCM, MFG, CRM
+  string source_doc_id = 6;
+  int64 unit_cost = 7;
+  string location_id = 8;
+  string org_id = 9;
+}
+
+message StockOutRequest {
+  string warehouse_id = 1;
+  string item_id = 2;
+  int64 qty = 3;
+  string lot_id = 4;
+  string source_module = 5;
+  string source_doc_id = 6;
+  string location_id = 7;
+  string org_id = 8;
+}
+
+message AdjustStockRequest {
+  string warehouse_id = 1;
+  string item_id = 2;
+  int64 qty = 3;
+  string reason = 4;
+  string org_id = 5;
+}
+
+message ReserveStockRequest {
+  string warehouse_id = 1;
+  string item_id = 2;
+  int64 qty = 3;
+  string source_module = 4;
+  string source_doc_id = 5;
+}
+
+message ReserveStockResponse {
+  bool success = 1;
+  string message = 2;
+  int64 qty_available = 3;
+}
+
+message ReleaseReserveRequest {
+  string warehouse_id = 1;
+  string item_id = 2;
+  int64 qty = 3;
+}
+
+message ReleaseReserveResponse {
+  bool success = 1;
+}
+
+message GetBalanceRequest {
+  string warehouse_id = 1;
+  string item_id = 2;
+}
+
+message BalanceResponse {
+  string warehouse_id = 1;
+  string item_id = 2;
+  int64 qty_on_hand = 3;
+  int64 qty_reserved = 4;
+  int64 qty_available = 5;
+}
+
+message ListBalancesRequest {
+  string warehouse_id = 1;
+  string item_id = 2;
+  int32 page = 3;
+  int32 size = 4;
+}
+
+message ListBalancesResponse {
+  repeated BalanceResponse balances = 1;
+  int32 total = 2;
+}
+
+message PostStockMoveRequest {
+  string id = 1;
+}
+
+message StockMoveResponse {
+  string id = 1;
+  string move_no = 2;
+  string move_type = 3;
+  string status = 4;
+  string warehouse_id = 5;
+  string item_id = 6;
+  int64 qty = 7;
+  string created_at = 8;
+}

@@ -1,0 +1,165 @@
+syntax = "proto3";
+package erp.fin;
+option java_package = "com.erp.fin.grpc";
+option java_outer_classname = "FinProto";
+option go_package = "erp/gen/fin";
+
+import "common.proto";
+
+service FinanceService {
+  // Chart of Accounts
+  rpc CreateAccount(CreateAccountRequest)     returns (AccountResponse);
+  rpc GetAccount(AccountQuery)                returns (AccountResponse);
+  rpc ListAccounts(ListAccountsRequest)       returns (ListAccountsResponse);
+
+  // Journal Entry
+  rpc CreateJournalEntry(CreateJERequest)     returns (JournalEntryResponse);
+  rpc PostJournalEntry(PostJERequest)         returns (JournalEntryResponse);
+  rpc ReverseJournalEntry(ReverseJERequest)   returns (JournalEntryResponse);
+  rpc GetJournalEntry(JEQuery)                returns (JournalEntryResponse);
+
+  // Budget
+  rpc CheckBudget(BudgetCheckRequest)         returns (BudgetCheckResponse);
+  rpc GetTrialBalance(TrialBalanceQuery)       returns (TrialBalanceResponse);
+}
+
+// --- Chart of Accounts ---
+
+message CreateAccountRequest {
+  string org_id        = 1;
+  string code          = 2;
+  string name          = 3;
+  string account_type  = 4; // asset|liability|equity|revenue|expense
+  string parent_id     = 5;
+  bool   is_control    = 6;
+  bool   allow_multi_curr = 7;
+}
+
+message AccountResponse {
+  string id            = 1;
+  string org_id        = 2;
+  string code          = 3;
+  string name          = 4;
+  string account_type  = 5;
+  string parent_id     = 6;
+  bool   is_control    = 7;
+  bool   is_active     = 8;
+}
+
+message AccountQuery {
+  string id = 1;
+}
+
+message ListAccountsRequest {
+  string org_id       = 1;
+  string account_type = 2; // filter, empty = all
+}
+
+message ListAccountsResponse {
+  repeated AccountResponse accounts = 1;
+}
+
+// --- Journal Entry ---
+
+message JELineRequest {
+  string account_id     = 1;
+  string cost_center_id = 2;
+  string project_id     = 3;
+  int64  debit          = 4;  // minor units
+  int64  credit         = 5;
+  string description    = 6;
+  string currency       = 7;
+  int64  fx_amount      = 8;
+}
+
+message CreateJERequest {
+  string org_id          = 1;
+  string entry_date      = 2; // YYYY-MM-DD
+  string posting_date    = 3;
+  string description     = 4;
+  string currency        = 5;
+  int64  exchange_rate   = 6; // x1000000
+  string source_module   = 7; // SCM|CRM|HRM|MFG
+  string source_doc_id   = 8;
+  string created_by      = 9;
+  repeated JELineRequest lines = 10;
+}
+
+message PostJERequest {
+  string id        = 1;
+  string posted_by = 2;
+}
+
+message ReverseJERequest {
+  string id          = 1;
+  string reversal_date = 2;
+  string created_by  = 3;
+  string reason      = 4;
+}
+
+message JEQuery {
+  string id = 1;
+}
+
+message JELineResponse {
+  string account_id     = 1;
+  string account_code   = 2;
+  string cost_center_id = 3;
+  int64  debit          = 4;
+  int64  credit         = 5;
+  string description    = 6;
+}
+
+message JournalEntryResponse {
+  string id             = 1;
+  string entry_no       = 2;
+  string entry_date     = 3;
+  string posting_date   = 4;
+  string status         = 5;
+  string description    = 6;
+  int64  total_debit    = 7;
+  int64  total_credit   = 8;
+  string source_module  = 9;
+  repeated JELineResponse lines = 10;
+}
+
+// --- Budget ---
+
+message BudgetCheckRequest {
+  string org_id         = 1;
+  string cost_center_id = 2;
+  string account_id     = 3;
+  int32  month          = 4; // 1-12
+  int64  amount         = 5; // amount to check
+}
+
+message BudgetCheckResponse {
+  bool   allowed        = 1;
+  int64  budget_amount  = 2;
+  int64  actual_spent   = 3;
+  int64  remaining      = 4;
+  int32  usage_pct      = 5; // 0-100
+  string warning        = 6;
+}
+
+// --- Trial Balance ---
+
+message TrialBalanceQuery {
+  string org_id    = 1;
+  string period_id = 2;
+}
+
+message TrialBalanceRow {
+  string account_code = 1;
+  string account_name = 2;
+  string account_type = 3;
+  int64  debit_total  = 4;
+  int64  credit_total = 5;
+  int64  balance      = 6;
+}
+
+message TrialBalanceResponse {
+  repeated TrialBalanceRow rows = 1;
+  int64 total_debit  = 2;
+  int64 total_credit = 3;
+}

@@ -1,0 +1,32 @@
+syntax = "proto3";
+package erp.common;
+option go_package = "erp/gen/common";
+
+message UUID {
+  string value = 1;
+}
+
+// Money stores amount in minor units (VND = dong, USD = cents)
+message Money {
+  int64  amount   = 1;
+  string currency = 2;
+}
+
+message Pagination {
+  int32 page = 1;
+  int32 size = 2;
+}
+
+message PaginationResult {
+  int32 page        = 1;
+  int32 size        = 2;
+  int64 total_items = 3;
+  int32 total_pages = 4;
+}
+
+message Empty {}
+
+message Timestamp {
+  int64 seconds = 1;
+  int32 nanos   = 2;
+}

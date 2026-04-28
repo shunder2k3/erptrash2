@@ -1,0 +1,80 @@
+syntax = "proto3";
+package erp.auth;
+option go_package = "erp/gen/auth";
+
+import "common.proto";
+
+service AuthService {
+  rpc Register(RegisterRequest)       returns (UserResponse);
+  rpc Login(LoginRequest)             returns (LoginResponse);
+  rpc ValidateToken(TokenRequest)     returns (TokenValidation);
+  rpc RefreshToken(TokenRequest)      returns (LoginResponse);
+  rpc Logout(TokenRequest)            returns (erp.common.Empty);
+  rpc GetPermissions(PermissionQuery) returns (PermissionList);
+  rpc AssignRole(AssignRoleRequest)    returns (erp.common.Empty);
+}
+
+// --- Requests ---
+
+message RegisterRequest {
+  string org_id    = 1;
+  string username  = 2;
+  string email     = 3;
+  string password  = 4;
+  string full_name = 5;
+}
+
+message LoginRequest {
+  string username = 1;
+  string password = 2;
+}
+
+message TokenRequest {
+  string token = 1;
+}
+
+message PermissionQuery {
+  string user_id = 1;
+}
+
+message AssignRoleRequest {
+  string user_id    = 1;
+  string role_code  = 2;
+  string granted_by = 3;
+}
+
+// --- Responses ---
+
+message UserResponse {
+  string id        = 1;
+  string org_id    = 2;
+  string username  = 3;
+  string email     = 4;
+  string full_name = 5;
+  bool   is_active = 6;
+}
+
+message LoginResponse {
+  string       access_token  = 1;
+  string       refresh_token = 2;
+  int64        expires_at    = 3;
+  UserResponse user          = 4;
+}
+
+message TokenValidation {
+  bool   valid   = 1;
+  string user_id = 2;
+  string org_id  = 3;
+  repeated string roles = 4;
+}
+
+message Permission {
+  string module   = 1;
+  string resource = 2;
+  string action   = 3;
+  string scope    = 4;
+}
+
+message PermissionList {
+  repeated Permission permissions = 1;
+}

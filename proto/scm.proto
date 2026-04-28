@@ -1,0 +1,186 @@
+syntax = "proto3";
+package erp.scm;
+
+import "common.proto";
+
+service SCMService {
+  // Vendor
+  rpc CreateVendor(CreateVendorRequest) returns (VendorResponse);
+  rpc GetVendor(GetVendorRequest) returns (VendorResponse);
+  rpc ListVendors(ListVendorsRequest) returns (ListVendorsResponse);
+  rpc UpdateVendorScore(UpdateVendorScoreRequest) returns (VendorResponse);
+
+  // Purchase Requisition
+  rpc CreatePR(CreatePRRequest) returns (PRResponse);
+  rpc GetPR(GetPRRequest) returns (PRResponse);
+  rpc ListPRs(ListPRsRequest) returns (ListPRsResponse);
+  rpc ApprovePR(ApprovePRRequest) returns (PRResponse);
+
+  // Purchase Order
+  rpc CreatePO(CreatePORequest) returns (POResponse);
+  rpc GetPO(GetPORequest) returns (POResponse);
+  rpc ListPOs(ListPOsRequest) returns (ListPOsResponse);
+  rpc ApprovePO(ApprovePORequest) returns (POResponse);
+
+  // Goods Receipt Note
+  rpc CreateGRN(CreateGRNRequest) returns (GRNResponse);
+  rpc GetGRN(GetGRNRequest) returns (GRNResponse);
+  rpc PostGRN(PostGRNRequest) returns (GRNResponse);
+
+  // Vendor Invoice
+  rpc CreateVendorInvoice(CreateVendorInvoiceRequest) returns (VendorInvoiceResponse);
+  rpc GetVendorInvoice(GetVendorInvoiceRequest) returns (VendorInvoiceResponse);
+  rpc MatchInvoice(MatchInvoiceRequest) returns (VendorInvoiceResponse);
+}
+
+// ─── Vendor ───
+
+message CreateVendorRequest {
+  string org_id = 1;
+  string code = 2;
+  string name = 3;
+  string tax_code = 4;
+  int32 payment_terms = 5;
+  int64 credit_limit = 6;
+}
+
+message GetVendorRequest { string id = 1; }
+message ListVendorsRequest { string org_id = 1; int32 page = 2; int32 size = 3; }
+
+message VendorResponse {
+  string id = 1;
+  string code = 2;
+  string name = 3;
+  string tax_code = 4;
+  int32 payment_terms = 5;
+  int64 credit_limit = 6;
+  double score = 7;
+  bool is_blacklisted = 8;
+}
+
+message ListVendorsResponse {
+  repeated VendorResponse vendors = 1;
+  int32 total = 2;
+}
+
+message UpdateVendorScoreRequest {
+  string vendor_id = 1;
+  double quality_score = 2;
+  double delivery_score = 3;
+  double price_score = 4;
+}
+
+// ─── PR ───
+
+message PRLineInput {
+  string item_id = 1;
+  int64 qty = 2;
+  int64 est_unit_price = 3;
+  string description = 4;
+}
+
+message CreatePRRequest {
+  string org_id = 1;
+  string vendor_id = 2;
+  string requested_by = 3;
+  string description = 4;
+  repeated PRLineInput lines = 5;
+}
+
+message GetPRRequest { string id = 1; }
+message ListPRsRequest { string org_id = 1; string status = 2; int32 page = 3; int32 size = 4; }
+message ApprovePRRequest { string id = 1; string approved_by = 2; }
+
+message PRResponse {
+  string id = 1;
+  string pr_no = 2;
+  string status = 3;
+  string description = 4;
+  int64 total_amount = 5;
+  string created_at = 6;
+}
+
+message ListPRsResponse {
+  repeated PRResponse prs = 1;
+  int32 total = 2;
+}
+
+// ─── PO ───
+
+message CreatePORequest {
+  string pr_id = 1;
+  string vendor_id = 2;
+  string org_id = 3;
+}
+
+message GetPORequest { string id = 1; }
+message ListPOsRequest { string org_id = 1; string status = 2; int32 page = 3; int32 size = 4; }
+message ApprovePORequest { string id = 1; string approved_by = 2; }
+
+message POResponse {
+  string id = 1;
+  string po_no = 2;
+  string status = 3;
+  string vendor_id = 4;
+  int64 subtotal = 5;
+  int64 tax_amount = 6;
+  int64 total_amount = 7;
+  string created_at = 8;
+}
+
+message ListPOsResponse {
+  repeated POResponse pos = 1;
+  int32 total = 2;
+}
+
+// ─── GRN ───
+
+message GRNLineInput {
+  string po_line_id = 1;
+  string item_id = 2;
+  int64 qty_received = 3;
+  string lot_number = 4;
+  string warehouse_id = 5;
+}
+
+message CreateGRNRequest {
+  string po_id = 1;
+  string org_id = 2;
+  string received_by = 3;
+  repeated GRNLineInput lines = 4;
+}
+
+message GetGRNRequest { string id = 1; }
+message PostGRNRequest { string id = 1; }
+
+message GRNResponse {
+  string id = 1;
+  string grn_no = 2;
+  string status = 3;
+  string po_id = 4;
+  string created_at = 5;
+}
+
+// ─── Vendor Invoice ───
+
+message CreateVendorInvoiceRequest {
+  string org_id = 1;
+  string vendor_id = 2;
+  string po_id = 3;
+  string grn_id = 4;
+  string invoice_number = 5;
+  int64 total_amount = 6;
+  int64 tax_amount = 7;
+}
+
+message GetVendorInvoiceRequest { string id = 1; }
+message MatchInvoiceRequest { string id = 1; }
+
+message VendorInvoiceResponse {
+  string id = 1;
+  string invoice_number = 2;
+  string status = 3;
+  bool matching_ok = 4;
+  int64 total_amount = 5;
+  string created_at = 6;
+}
